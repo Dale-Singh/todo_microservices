@@ -1,0 +1,16 @@
+# Docker
+.env
+docker-compose.override.yml
+
+# PHP
+vendor/
+composer.lock
+*.log
+
+# Database
+*.sql.backup
+mysql_data/
+
+# OS
+.DS_Store
+Thumbs.db

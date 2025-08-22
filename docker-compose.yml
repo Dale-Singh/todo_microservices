@@ -1,0 +1,31 @@
+version: '3.8'
+
+services:
+  # MySQL Database Container
+  database:
+    image: mysql:8.0
+    container_name: todo_mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpassword123
+      MYSQL_DATABASE: todoapp
+      MYSQL_USER: todouser
+      MYSQL_PASSWORD: todopass123
+    ports:
+      - "3307:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./database:/docker-entrypoint-initdb.d
+    restart: unless-stopped
+
+  # PHP API Backend Container
+  php-api:
+    build: ./backend # Builds container using the Dockerfile in this location
+    container_name: todo_php
+    ports:
+      - "8080:80"  # PHP API accessible on port 8080
+    depends_on:
+      - database
+    restart: unless-stopped
+
+volumes:
+  mysql_data:
