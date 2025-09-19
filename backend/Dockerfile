@@ -9,7 +9,7 @@ RUN a2enmod rewrite
 # Set working directory
 WORKDIR /var/www/html
 
-# Copy PHP source code
+# Copy from local backend/ (the dot) to the working directory of the container
 COPY . /var/www/html/
 
 # Set proper permissions

@@ -31,7 +31,7 @@ try {
 }
 
 // ROUTING: Figure out what the user is asking for
-$method = $_SERVER['REQUEST_METHOD'];                    // GET, POST, PUT, DELETE?
+$method = $_SERVER['REQUEST_METHOD']; // GET, POST, PUT, DELETE?
 $path = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH); // What URL path? (like /api/todos)
 
 // Handle different types of requests
@@ -53,9 +53,42 @@ switch($method) {
             createTodo($pdo);  // Call our function to create new todo
         }
         break;
+    
+    case 'DELETE';
+        // Handle DELETE requests for a todo
+        if (preg_match('/^\/api\/todos\/(\d+)$/', $path, $matches)) {
+            $todoId = $matches[1];  // Extract todo ID from URL
+            deleteTodo($pdo, $todoId);
+        } else {
+            http_response_code(404);
+            echo json_encode(['error'=> 'Not found']);
+        }
+        break;
+    
+        case 'PUT';
+            // Handle PUT requests for updating a todo (full updates)
+            if (preg_match('/^\/api\/todos\/(\d+)$/', $path, $matches)) {
+                $todoId = $matches[1];  // Extract todo ID from URL
+                updateTodo($pdo, $todoId);
+            } else {
+                http_response_code(404);
+                echo json_encode(['error' => 'Not found']);
+            }
+            break;
         
+        case 'PATCH':
+            // Handle PATCH requests for toggling completion for a todo (partial updates)
+            if (preg_match('/^\/api\/todos\/(\d+)\/toggle$/', $path, $matches)) {
+                $todoId = $matches[1];
+                toggleTodoCompletion($pdo, $todoId);
+            } else {
+                http_response_code(404);
+                echo json_encode(['error' => 'Not found']);
+            }
+            break;
+
     default:
-        // Any other method (PUT, DELETE, etc.) = not supported yet
+        // Any other method = not supported yet
         http_response_code(405);  // 405 = Method Not Allowed
         echo json_encode(['error' => 'Method not allowed']);
 }
@@ -93,4 +126,88 @@ function createTodo($pdo) {
         'id' => $pdo->lastInsertId()  // Tell React the ID of the new todo
     ]);
 }
+
+// FUNCTION: Delete a specific todo by ID
+function deleteTodo($pdo, $todoId) {
+    // First, check if the todo exists
+    $stmt = $pdo->prepare("SELECT id FROM todos WHERE id = ?");
+    $stmt->execute([$todoId]);
+
+    if (!$stmt->fetch()) {
+        // Todo doesn't exist
+        http_response_code(404);
+        echo json_encode(['error' => 'Todo not found']);
+        return;
+    }
+
+    // Delete the todo
+    $stmt = $pdo->prepare("DELETE FROM todos WHERE id = ?");
+    $stmt->execute([$todoId]);
+
+    // Send success response
+    echo json_encode([
+        'message' => 'Todo deleted successfully',
+        'id' => $todoId
+    ]);
+}
+
+// FUNCTION: Update a specific todo by ID
+function updateTodo($pdo, $todoId) {
+    // Get the JSON data React sent us
+    $input = json_decode(file_get_contents('php://input'), true);
+    
+    // Check if title was provided
+    if (!isset($input['title'])) {
+        http_response_code(400);
+        echo json_encode(['error' => 'Title is required']);
+        return;
+    }
+    
+    // First, check if the todo exists
+    $stmt = $pdo->prepare("SELECT id FROM todos WHERE id = ?");
+    $stmt->execute([$todoId]);
+    
+    if (!$stmt->fetch()) {
+        http_response_code(404);
+        echo json_encode(['error' => 'Todo not found']);
+        return;
+    }
+    
+    // Update the todo
+    $stmt = $pdo->prepare("UPDATE todos SET title = ?, description = ? WHERE id = ?");
+    $stmt->execute([$input['title'], $input['description'] ?? '', $todoId]);
+    
+    // Send success response
+    echo json_encode([
+        'message' => 'Todo updated successfully',
+        'id' => $todoId
+    ]);
+}
+
+    // FUNCTION: Toggle completion status of a specific todo
+function toggleTodoCompletion($pdo, $todoId) {
+    // First, get current completion status
+    $stmt = $pdo->prepare("SELECT completed FROM todos WHERE id = ?");
+    $stmt->execute([$todoId]);
+    $todo = $stmt->fetch(PDO::FETCH_ASSOC);
+    
+    if (!$todo) {
+        http_response_code(404);
+        echo json_encode(['error' => 'Todo not found']);
+        return;
+    }
+    
+    // Toggle the completion status
+    $newStatus = $todo['completed'] ? 0 : 1; // Convert to integer (0 or 1)
+    $stmt = $pdo->prepare("UPDATE todos SET completed = ? WHERE id = ?");
+    $stmt->execute([$newStatus, $todoId]);
+    
+    // Send success response
+    echo json_encode([
+        'message' => 'Todo completion toggled successfully',
+        'id' => $todoId,
+        'completed' => (bool)$newStatus
+    ]);
+}
+
 ?>

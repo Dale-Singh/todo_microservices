@@ -13,7 +13,7 @@ services:
     ports:
       - "3307:3306"
     volumes:
-      - mysql_data:/var/lib/mysql
+      - mysql_data:/var/lib/mysql # Volumes mounted here
       - ./database:/docker-entrypoint-initdb.d
     restart: unless-stopped
 
@@ -26,6 +26,29 @@ services:
     depends_on:
       - database
     restart: unless-stopped
+  
+  # React Frontend Container
+  react-app:
+    build: ./frontend
+    container_name: todo_react
+    volumes:
+      - react_build:/app/build  # Volumes mounted here
+    depends_on:
+      - php-api
+    
+  # Nginx Web Server Container
+  nginx:
+    build: ./nginx
+    container_name: todo_nginx
+    ports:
+      - "3000:80"  # Main app accessible on port 3000
+    volumes:
+      - react_build:/var/www/html # Maps to the same volume as the react container, giving full access 
+    depends_on:
+      - react-app
+    restart: unless-stopped
 
+# Volumes created here
 volumes:
   mysql_data:
+  react_build:
