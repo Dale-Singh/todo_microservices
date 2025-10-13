@@ -1,21 +1,492 @@
-@keyframes fadeIn {
+/* ===== ANIMATIONS ===== */
+/* Simplified - single error animation for all cases */
+@keyframes fadeInError {
   from {
     opacity: 0;
-    transform: translateY(-10px);
+    transform: translateX(-50%) translateY(-10px);
   }
   to {
     opacity: 1;
-    transform: translateY(0);
+    transform: translateX(-50%) translateY(0);
   }
 }
 
-@keyframes fadeOut {
+@keyframes fadeOutError {
   from {
     opacity: 1;
-    transform: translateY(0);
+    transform: translateX(-50%) translateY(0);
   }
   to {
     opacity: 0;
-    transform: translateY(-10px);
+    transform: translateX(-50%) translateY(-10px);
+  }
+}
+
+/* ===== COLOR SYSTEM ===== */
+:root {
+  --primary: #2563eb;
+  --success: #16a34a;
+  --danger: #dc2626;
+  --gray-900: #1a1a1a;
+  --gray-600: #2d2d2d;
+  --gray-300: #8e8e93;
+  --gray-100: #f3f4f6;
+  --white: #ffffff;
+}
+
+/* ===== TYPOGRAPHY ===== */
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+  color: var(--white);
+  line-height: 1.5;
+  background-color: var(--gray-900);
+}
+
+h1 {
+  font-size: 2rem;
+  font-weight: 700;
+  color: var(--white);
+  margin-bottom: 0;
+}
+
+/* Centered welcome title when no todos exist */
+.welcome-title {
+  position: absolute;
+  top: 25%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 2.5rem;
+  font-weight: 700;
+  color: var(--primary);
+  margin-bottom: 0;
+  text-align: center;
+}
+
+/* Normal title at top when todos exist */
+.normal-title {
+  font-size: 2rem;
+  font-weight: 700;
+  color: var(--primary);
+  margin-bottom: 0;
+}
+
+/* ===== LAYOUT & SPACING ===== */
+.app-container {
+  max-width: 600px;
+  margin: 0 auto;
+  padding: 32px 24px 130px 24px;
+  text-align: center;
+}
+
+.section-spacing {
+  margin-bottom: 32px;
+}
+
+.element-spacing {
+  margin-bottom: 16px;
+}
+
+.todo-item {
+  text-align: left;
+}
+
+/* Filter placement */
+.filter-container {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 24px;
+  margin-top: 24px;
+}
+
+/* Fixed form at bottom */
+.fixed-form {
+  position: fixed;
+  bottom: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 100;
+  background: var(--gray-900);
+  padding: 0px;
+  max-width: 600px;
+  width: calc(100% - 48px);
+}
+
+/* Centered form when no todos exist */
+.centered-form {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 100;
+  background: var(--gray-900);
+  padding: 0;
+  max-width: 600px;
+  width: calc(100% - 48px);
+}
+
+/* Todo item layout */
+.todo-item-container {
+  display: flex;
+  align-items: center;
+}
+
+/* Todo item card styling */
+.todo-card {
+  background: var(--gray-600);
+  border: 1px solid var(--gray-300);
+  border-radius: 8px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  transition: border-color 0.2s ease;
+}
+
+.todo-card:hover {
+  border-color: var(--primary);
+}
+
+/* Todo item content area */
+.todo-content {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  padding: 10px 12px;
+  border-radius: 8px;
+  position: relative;
+  background: transparent;
+}
+
+.todo-content:hover .delete-icon {
+  opacity: 1;
+}
+
+/* Todo text styling */
+.todo-text {
+  flex: 1;
+  cursor: pointer;
+  transition: opacity 0.2s;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+  hyphens: auto;
+  font-size: 14px;
+}
+
+.todo-text.completed {
+  text-decoration: line-through;
+  opacity: 0.6;
+}
+
+/* Checkbox styling */
+.todo-checkbox {
+  margin-right: 16px;
+  cursor: pointer;
+  transition: opacity 0.2s;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  border: 2px solid var(--gray-300);
+  border-radius: 50%;
+  background: var(--white);
+  position: relative;
+}
+
+.todo-checkbox:checked {
+  background: var(--primary);
+  border-color: var(--primary);
+}
+
+.todo-checkbox:checked::after {
+  content: '✓';
+  color: white;
+  font-size: 10px;
+  font-weight: bold;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.todo-checkbox:disabled {
+  cursor: wait;
+  opacity: 0.5;
+}
+
+/* Show preview checkmark on hover for unchecked boxes */
+.todo-checkbox:not(:checked):hover::after {
+  content: '✓';
+  color: var(--gray-300);
+  font-size: 10px;
+  font-weight: bold;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+
+/* Delete button styling */
+.delete-icon {
+  background: none;
+  border: none;
+  font-size: 18px;
+  padding: 8px;
+  margin-left: 8px;
+  border-radius: 3px;
+  transition: opacity 0.2s, background-color 0.2s;
+  opacity: 0;
+  cursor: pointer;
+  color: var(--gray-300);
+}
+
+.delete-icon:hover {
+  background-color: #fee2e2;
+  color: var(--gray-600);
+}
+
+.delete-icon:disabled {
+  opacity: 0.5 !important;
+  cursor: wait;
+}
+
+.delete-icon:disabled:hover {
+  background-color: transparent;
+}
+
+/* ===== FORM STYLING ===== */
+.form-container {
+  display: block;
+  max-width: 600px;
+  margin: 0 auto;
+  background: transparent;
+}
+
+.form-container input[type="text"] {
+  width: 100%;
+  box-sizing: border-box;
+  margin-bottom: 0;
+}
+
+.form-container .btn-primary {
+  width: auto;
+  min-width: 100px;
+  padding: 8px 16px;
+  font-size: 14px;
+}
+
+/* Edit mode input styling */
+.edit-input {
+  flex: 1;
+  padding: 9px 11px;
+  border: 2px solid var(--primary) !important;
+  border-radius: 8px;
+  font-size: 14px;
+  box-sizing: border-box;
+  background: var(--gray-600) !important;
+  color: var(--white) !important;
+  margin: -1px;
+  outline: none !important;
+  box-shadow: none !important;
+  width: calc(100% + 2px);
+}
+
+.edit-input:focus {
+  outline: none;
+  background: var(--gray-600);
+}
+
+/* Clean input styling for both fixed and centered forms */
+.fixed-form input[type="text"],
+.centered-form input[type="text"] {
+  border: none;
+  background: transparent;
+  border-radius: 0;
+  font-size: 14px;
+  padding: 8px 12px;
+  color: var(--white);
+}
+
+.fixed-form input[type="text"]:focus,
+.centered-form input[type="text"]:focus {
+  border: none;
+  outline: none;
+}
+
+.fixed-form input[type="text"]::placeholder,
+.centered-form input[type="text"]::placeholder {
+  color: var(--gray-300);
+}
+
+/* ===== CARD STYLING ===== */
+.form-card {
+  background: var(--gray-600);
+  border: 1px solid var(--gray-300);
+  border-radius: 12px;
+  padding: 0;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  overflow: hidden;
+  transition: border-color 0.2s ease;
+}
+
+.form-card:hover,
+.form-card:focus-within {
+  border-color: var(--primary);
+}
+
+.form-card-body {
+  padding: 12px 16px;
+}
+
+.form-card-footer {
+  border-top: 1px solid var(--gray-300);
+  padding: 8px 16px;
+  background: var(--gray-600);
+  display: flex;
+  justify-content: flex-end;
+}
+
+/* ===== BUTTON STYLING ===== */
+button {
+  border: none;
+  border-radius: 8px;
+  padding: 12px 20px;
+  font-size: 16px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.btn-primary {
+  background-color: var(--primary);
+  color: var(--white);
+}
+
+.btn-primary:hover:not(:disabled) {
+  background-color: #1d4ed8;
+}
+
+.btn-primary:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Filter button styling */
+.btn-filter {
+  background-color: var(--gray-600);
+  color: var(--white);
+  padding: 8px 16px;
+  font-size: 14px;
+}
+
+.btn-filter:hover {
+  background-color: var(--gray-900);
+}
+
+.btn-filter.active {
+  background-color: var(--primary);
+}
+
+.btn-filter.active:hover {
+  background-color: #1d4ed8;
+}
+
+/* ===== ERROR MESSAGE STYLING ===== */
+/* Single error message class - always at top */
+.error-message {
+  position: fixed;
+  top: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 102;
+  background-color: #fee2e2;
+  color: var(--danger);
+  padding: 12px 16px;
+  border-radius: 6px;
+  border: 1px solid #fecaca;
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  max-width: 600px;
+  width: calc(100% - 48px);
+}
+
+.error-message.fade-in {
+  animation: fadeInError 0.3s ease-out;
+}
+
+.error-message.fade-out {
+  animation: fadeOutError 0.3s ease-in forwards;
+}
+
+.error-close-btn {
+  background: none;
+  border: none;
+  color: var(--danger);
+  cursor: pointer;
+  font-size: 18px;
+  padding: 0;
+  margin-left: 10px;
+  transition: color 0.2s ease;
+}
+
+.error-close-btn:hover {
+  color: #991b1b;
+}
+
+/* ===== MOBILE RESPONSIVENESS ===== */
+@media (max-width: 768px) {
+  
+  /* Reduce app container padding on mobile */
+  .app-container {
+    padding: 24px 16px 100px 16px;
+  }
+  
+  /* Make titles slightly smaller on mobile */
+  .welcome-title {
+    font-size: 2rem;
+  }
+  
+  .normal-title {
+    font-size: 1.75rem;
+  }
+  
+  /* Error message adjustments for mobile */
+  .error-message {
+    width: calc(100% - 32px);
+    padding: 8px 12px;
+  }
+  
+  /* Larger touch targets for buttons */
+  .btn-primary {
+    padding: 14px 24px;
+    font-size: 16px;
+  }
+  
+  /* Larger touch target for error close button */
+  .error-close-btn {
+    padding: 4px;
+    font-size: 16px;
+  }
+  
+  /* Better spacing for todo items on mobile */
+  .todo-content {
+    padding: 14px 16px;
+  }
+  
+  /* Larger delete button for touch */
+  .delete-icon {
+    padding: 10px;
+    font-size: 20px;
+    opacity: 1; /* Always visible on mobile (no hover) */
+  }
+  
+  /* Larger checkbox for touch */
+  .todo-checkbox {
+    width: 20px;
+    height: 20px;
+    margin-right: 16px;
+  }
+  
+  /* Adjust form card spacing */
+  .fixed-form,
+  .centered-form {
+    width: calc(100% - 32px);
   }
 }

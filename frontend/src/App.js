@@ -174,40 +174,21 @@ function App() {
 };
 
   return (
-    <div className="App">
-      <h1>To-do Microservices</h1>
+    <div className='App app-container'>
+      {todos.length === 0 ? (
+        <h1 className='welcome-title'>Welcome! What shall we start on?</h1>
+      ) : (
+        <h1 className='normal-title'>Let's get to it!</h1>
+      )}
 
       {/* Error message display */}
       {/* Short-circuit logic: if errorMessage has content, show the error div, if empty, show nothing */}
       {errorMessage && (
-        <div style={{
-          backgroundColor: '#fee2e2',
-          color: '#dc2626',
-          padding: '12px 16px',
-          borderRadius: '6px',
-          marginBottom: '20px',
-          border: '1px solid #fecaca',
-          fontSize: '14px',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          animation: isFadingOut ? 'fadeOut 0.3s ease-in forwards' : 'fadeIn 0.3s ease-out',
-        }}>
+        <div className={`error-message ${isFadingOut ? 'fade-out' : 'fade-in'}`}>
           <span>{errorMessage}</span>
           <button
+            className="error-close-btn"
             onClick={() => setErrorMessage('')}
-            style={{
-              background: 'none',
-              border: 'none',
-              color: '#dc2626',
-              cursor: 'pointer',
-              fontSize: '18px',
-              padding: '0',
-              marginLeft: '10px',
-              transition: 'color 0.2s ease'
-            }}
-            onMouseEnter={(e) => e.target.style.color = '#991b1b'}
-            onMouseLeave={(e) => e.target.style.color = '#dc2626'}
           >
             ×
           </button>
@@ -215,52 +196,52 @@ function App() {
       )}
       
       {/* Input for new todos */}
-      <div>
-        <input
-          type="text"
-          value={newTodo} // Controlled input (linked to state)
-          onChange={(e) => setNewTodo(e.target.value)} // Update state on typing
-          placeholder="Add a new to-do..."
-          onKeyPress={(e) => e.key === 'Enter' && addTodo()} // Add on Enter
-        />
-        <button
-          onClick={addTodo}
-          disabled={isLoading}
-          style={{
-            opacity: isLoading ? 0.6 : 1,
-            cursor: isLoading ? 'not-allowed' : 'pointer'
-          }}
-        >
-          {isLoading ? 'Adding...' : 'Add Todo'}
-        </button>
+      <div className={todos.length === 0 ? 'centered-form' : 'fixed-form'}>
+        <div className='section-spacing form-container'>
+          <div className='form-card'>
+            <div className='form-card-body'>
+              <input
+                type="text"
+                value={newTodo} // Controlled input (linked to state)
+                onChange={(e) => setNewTodo(e.target.value)} // Update state on typing
+                placeholder="Add a new to-do..."
+                onKeyPress={(e) => e.key === 'Enter' && addTodo()} // Add on Enter
+              />
+            </div>
+            <div className='form-card-footer'>
+              <button className='btn-primary'
+                onClick={addTodo}
+                disabled={isLoading}
+              >
+                {isLoading ? 'Adding...' : 'Add Todo'}
+              </button>
+            </div>
+          </div>
+        </div>
       </div>
 
-      {/* Filter toggle */}
-    <div style={{ margin: '10px 0' }}>
-      <button 
-        onClick={() => setShowCompleted(!showCompleted)}
-        style={{
-          padding: '5px 10px',
-          backgroundColor: showCompleted ? '#4488ff' : '#888',
-          color: 'white',
-          border: 'none',
-          borderRadius: '4px',
-          cursor: 'pointer'
-        }}
-      >
-        {showCompleted ? 'Hide Completed' : 'Show Completed'}
-      </button>
-    </div>
+      {/* Filter toggle - only show when todos exist */}
+        {todos.length > 0 && (
+          <div className='filter-container'>
+            <button
+              className={showCompleted ? 'btn-filter active' : 'btn-filter'}
+              onClick={() => setShowCompleted(!showCompleted)}
+            >
+              {showCompleted ? 'Hide Completed' : 'Show Completed'}
+            </button>
+          </div>
+        )}
 
       {/* Render todo list */}
-      <div>
+      <div className='section-spacing'>
         {todos
           .filter(todo => showCompleted || !todo.completed)
           .map((todo) => (
-          <div key={todo.id} style={{ display: 'flex', alignItems: 'center', margin: '10px 0' }}>
+          <div key={todo.id} className='element-spacing todo-item todo-card todo-item-container'>
             {editingId === todo.id ? (
               // EDIT MODE: Show input box
               <input 
+                className="edit-input"
                 value={editText}
                 onChange={(e) => setEditText(e.target.value)}
                 onKeyDown={(e) => {
@@ -268,56 +249,20 @@ function App() {
                   if (e.key === 'Escape') cancelEdit();
                 }}
                 autoFocus
-                style={{ 
-                  flex: 1, 
-                  padding: '8px', 
-                  border: '2px solid #4488ff',
-                  borderRadius: '4px',
-                  fontSize: '14px'
-                }}
               />
             ) : (
               // NORMAL MODE: Show text with Edit and Delete buttons
-              <div 
-                style={{ 
-                  flex: 1, 
-                  display: 'flex', 
-                  alignItems: 'center',
-                  padding: '8px',
-                  borderRadius: '4px',
-                  transition: 'background-color 0.2s',
-                  position: 'relative'
-                }}
-                onMouseEnter={(e) => {
-                  e.currentTarget.style.backgroundColor = '#f8f8f8';
-                  const deleteIcon = e.currentTarget.querySelector('.delete-icon');
-                  if (deleteIcon) deleteIcon.style.opacity = '1';
-                }}
-                onMouseLeave={(e) => {
-                  e.currentTarget.style.backgroundColor = 'transparent';
-                  const deleteIcon = e.currentTarget.querySelector('.delete-icon');
-                  if (deleteIcon) deleteIcon.style.opacity = '0';
-                }}
-              >
+              <div className="todo-content">
                 <input
                   type="checkbox"
+                  className="todo-checkbox"
                   checked={todo.completed}
                   onChange={() => toggleTodo(todo.id)}
                   disabled={togglingId === todo.id}
-                  style={{
-                    marginRight: '10px',
-                    cursor: togglingId === todo.id ? 'not-allowed' : 'pointer',
-                    opacity: togglingId === todo.id ? 0.5 : 1 
-                  }}
                 />
                 <span 
+                  className={`todo-text ${todo.completed ? 'completed' : ''}`}
                   onClick={() => startEdit(todo)}
-                  style={{ 
-                    flex: 1,
-                    cursor: 'pointer',
-                    textDecoration: todo.completed ? 'line-through' : 'none',
-                    opacity: todo.completed ? 0.6 : 1
-                  }}
                 >
                   {todo.title}
                 </span>
@@ -325,20 +270,8 @@ function App() {
                   className="delete-icon"
                   onClick={() => deleteTodo(todo.id)}
                   disabled={deletingId === todo.id}
-                  style={{
-                    background: 'none',
-                    border: 'none',
-                    cursor: deletingId === todo.id ? 'not-allowed' : 'pointer',
-                    opacity: deletingId === todo.id ? '0.5' : '0',
-                    transition: 'opacity 0.2s',
-                    fontSize: '16px',
-                    padding: '4px',
-                    borderRadius: '3px'
-                  }}
-                  onMouseEnter={(e) => e.target.style.backgroundColor = '#fee'}
-                  onMouseLeave={(e) => e.target.style.backgroundColor = 'transparent'}
                 >
-                  {deletingId === todo.id ? '⏳' : '🗑️'}
+                  {deletingId === todo.id ? '...' : '×'}
                 </button>
               </div>
             )}

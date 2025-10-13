@@ -184,7 +184,7 @@ function updateTodo($pdo, $todoId) {
     ]);
 }
 
-    // FUNCTION: Toggle completion status of a specific todo
+// FUNCTION: Toggle completion status of a specific todo
 function toggleTodoCompletion($pdo, $todoId) {
     // First, get current completion status
     $stmt = $pdo->prepare("SELECT completed FROM todos WHERE id = ?");
@@ -209,5 +209,4 @@ function toggleTodoCompletion($pdo, $todoId) {
         'completed' => (bool)$newStatus
     ]);
 }
-
 ?>
