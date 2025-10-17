@@ -1,0 +1,10 @@
+# Ansible Inventory File
+# Tells Ansible WHERE to deploy and HOW to connect to the server
+
+all:
+  hosts:
+    todo-production:  # Friendly nickname for this server
+      ansible_host: 143.110.167.173  # Server IP address
+      ansible_user: dale  # SSH username for login
+      ansible_ssh_common_args: '-o StrictHostKeyChecking=no'  # Skip SSH fingerprint prompt
+      

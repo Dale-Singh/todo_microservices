@@ -1,0 +1,92 @@
+---
+- hosts: all
+  tasks:
+
+    # Install Docker on the remote server
+    - name: Install docker
+      ansible.builtin.apt:
+        name: docker.io
+        state: latest
+        update_cache: true
+      become: true
+
+    # Install docker-compose on the remote server
+    - name: Install docker-compose
+      ansible.builtin.apt:
+        name: docker-compose
+        state: latest
+        update_cache: true
+      become: true
+
+    # Add current SSH user to Docker group on the server
+    - name: Add our user to the docker group
+      ansible.builtin.user:
+        name: '{{ansible_user}}'
+        groups: docker
+      become: true
+
+    # Reconnect to apply Docker group permissions
+    - name: Reset ssh connection
+      ansible.builtin.meta: reset_connection
+
+    # Create Docker network for todo app containers to communicate
+    - name: Create Docker network for todo app
+      community.docker.docker_network:
+        name: todo_network
+        state: present
+
+    # Create Docker volume for MySQL database persistence
+    - name: Create Docker volume for MySQL database
+      community.docker.docker_volume:
+        name: todo_mysql_data
+        state: present
+    
+    # Create todo app directory on server
+    - name: Create todo app directory on server
+      ansible.builtin.file:
+        path: ~/todo_microservices
+        state: directory
+        mode: '0755'
+
+    # Copy docker-compose.yml to server
+    - name: Upload docker-compose.yml to server
+      ansible.builtin.copy:
+        src: "/Users/dalesingh/Library/CloudStorage/GoogleDrive-dalesingh88@gmail.com/My Drive/Projects/Backend Development Projects/todo_microservices/docker-compose.yml"
+        dest: ~/todo_microservices/docker-compose.yml
+
+    # Copy all backend code to server
+    - name: Upload backend code to server
+      ansible.builtin.copy:
+        src: "/Users/dalesingh/Library/CloudStorage/GoogleDrive-dalesingh88@gmail.com/My Drive/Projects/Backend Development Projects/todo_microservices/backend/"
+        dest: ~/todo_microservices/backend/
+
+    # Copy all frontend code to server
+    - name: Upload frontend code to server
+      ansible.builtin.copy:
+        src: "/Users/dalesingh/Library/CloudStorage/GoogleDrive-dalesingh88@gmail.com/My Drive/Projects/Backend Development Projects/todo_microservices/frontend/"
+        dest: ~/todo_microservices/frontend/
+
+    # Copy nginx config to server
+    - name: Upload nginx config to server
+      ansible.builtin.copy:
+        src: "/Users/dalesingh/Library/CloudStorage/GoogleDrive-dalesingh88@gmail.com/My Drive/Projects/Backend Development Projects/todo_microservices/nginx/"
+        dest: ~/todo_microservices/nginx/
+
+    # Copy database init script to server
+    - name: Upload database init script to server
+      ansible.builtin.copy:
+        src: "/Users/dalesingh/Library/CloudStorage/GoogleDrive-dalesingh88@gmail.com/My Drive/Projects/Backend Development Projects/todo_microservices/database/"
+        dest: ~/todo_microservices/database/
+
+    # Stop existing todo containers if running
+    - name: Stop existing todo containers
+      ansible.builtin.shell: |
+        cd ~/todo_microservices
+        docker-compose down || true
+      ignore_errors: yes
+
+    # Build and start all todo app containers
+    - name: Build and start todo app containers
+      ansible.builtin.shell: |
+        cd ~/todo_microservices
+        docker-compose up -d --build
