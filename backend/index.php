@@ -1,9 +1,9 @@
 <?php
 // Database configuration constants (for development)
 const DB_HOST = 'database';        // Docker service name
-const DB_NAME = 'todoapp';         // Database name we created
-const DB_USER = 'todouser';        // Database user we created  
-const DB_PASSWORD = 'todopass123'; // Database password we set
+const DB_NAME = 'todoapp';         // Database name
+const DB_USER = 'todouser';        // Database user
+const DB_PASSWORD = 'todopass123'; // Database password
 
 // Tell the browser what type of response to expect (JSON data, not HTML)
 header('Content-Type: application/json');
